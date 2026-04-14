@@ -4,16 +4,23 @@ return {
     opts = {
       picker = {
         sources = {
-          -- Show hidden/ignored files by default
           files = {
             hidden = true,
-            ignored = true,
+            ignored = false,
           },
           grep = {
             hidden = true,
-            ignored = true,
+            ignored = false,
           },
         },
+        win = {
+          input = {
+            keys = {
+              ["H"] = { "toggle_hidden", mode = "n" },
+              ["I"] = { "toggle_ignored", mode = "n" },
+            }
+          }
+        }
       },
     },
   },
