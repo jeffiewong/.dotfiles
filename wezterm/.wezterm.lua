@@ -697,6 +697,22 @@ config.keys = {
         mods = 'LEADER',
         action = act.TogglePaneZoomState,
     },
+      -- Toggle wezterm opacity between 0.9 and 1.0
+    {
+        key = 'o',
+        mods = 'LEADER',
+        action = wezterm.action_callback(function(window, pane)
+            local overrides = window:get_config_overrides() or {}
+            if overrides.window_background_opacity == 1.0 then
+                overrides.window_background_opacity = 0.9
+                overrides.text_background_opacity = 0.9
+            else
+                overrides.window_background_opacity = 1.0
+                overrides.text_background_opacity = 1.0
+            end
+            window:set_config_overrides(overrides)
+        end),
+    },
     -- Move/Resize panes
     split_nav("move", "h"),
     split_nav("move", "j"),
