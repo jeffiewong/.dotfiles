@@ -62,8 +62,8 @@ config.font_size = 11.0
 -- Window
 config.window_decorations = "RESIZE"
 config.win32_system_backdrop = 'Disable'
-config.text_background_opacity = 0.9
-config.window_background_opacity = 0.9
+config.text_background_opacity = 1.0
+config.window_background_opacity = 1.0
 config.enable_wayland = true
 config.window_padding = {
     left   = 3,
@@ -697,18 +697,28 @@ config.keys = {
         mods = 'LEADER',
         action = act.TogglePaneZoomState,
     },
-      -- Toggle wezterm opacity between 0.9 and 1.0
+    -- Cycle wezterm background: opaque -> blurred (acrylic) -> translucent
     {
         key = 'o',
         mods = 'LEADER',
         action = wezterm.action_callback(function(window, pane)
             local overrides = window:get_config_overrides() or {}
-            if overrides.window_background_opacity == 1.0 then
-                overrides.window_background_opacity = 0.9
-                overrides.text_background_opacity = 0.9
-            else
-                overrides.window_background_opacity = 1.0
-                overrides.text_background_opacity = 1.0
+            local states = {
+                { window_background_opacity = 1.0, text_background_opacity = 1.0, win32_system_backdrop = 'Disable' },
+                { window_background_opacity = 0.8, text_background_opacity = 0.8, win32_system_backdrop = 'Acrylic' },
+                { window_background_opacity = 0.9, text_background_opacity = 0.9, win32_system_backdrop = 'Disable' },
+            }
+
+            local current = 1
+            for i, s in ipairs(states) do
+                if overrides.window_background_opacity == s.window_background_opacity
+                    and overrides.win32_system_backdrop == s.win32_system_backdrop then
+                    current = i
+                end
+            end
+            local next_state = states[(current % #states) + 1]
+            for k, v in pairs(next_state) do
+                overrides[k] = v
             end
             window:set_config_overrides(overrides)
         end),
