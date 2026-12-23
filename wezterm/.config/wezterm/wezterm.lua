@@ -295,7 +295,7 @@ wezterm.on("update-status", function(window, pane)
 end)
 
 -- Events define tab title
-wezterm.on("format-tab-title", function(tab, panes)
+wezterm.on("format-tab-title", function(tab, tabs, panes, conf, hover, max_width)
 
     local command_args = nil
     local command = nil
@@ -310,11 +310,6 @@ wezterm.on("format-tab-title", function(tab, panes)
         if command_args then
             command = string.match(command_args, "^%S+")
         end
-    end
-
-    -- Shrink title if too long
-    if string.len(title) > config.tab_max_width - 3 then
-        title  = string.sub(title, 1, config.tab_max_width - 12) .. ".. "
     end
 
     -- Add terminal icon
@@ -383,6 +378,14 @@ wezterm.on("format-tab-title", function(tab, panes)
     -- Add bell icon
     if has_unseen_output then
         title = nerdfonts.md_bell_ring_outline .. " " .. title
+    end
+
+    -- Shrink title if too long. WezTerm cuts off anything past max_width, so
+    -- leave room for the spaces and rounded edges added below (exact count, as
+    -- WezTerm calls this again with max_width set to the resulting tab width)
+    local title_width = max_width - #tab_number - (tab.is_active and 4 or 5)
+    if wezterm.column_width(title) > title_width then
+        title = wezterm.truncate_right(title, math.max(title_width - 2, 0)) .. ".."
     end
 
     if tab.is_active then
