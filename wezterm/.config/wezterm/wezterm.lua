@@ -98,22 +98,28 @@ local function tab_title(tab_info)
     return title
 end
 
--- Cache for system stats
+-- Cache for system stats (nil until there is a reading)
 local stats_cache = {
-    cpu = 0,
-    ram = 0,
+    cpu = nil,
+    ram = nil,
     last_update = 0,
     throttle_seconds = 5
 }
+
+-- Windows stats helper, built from sysstat.c
+local sysstat_exe = wezterm.config_dir .. "\\sysstat.exe"
 
 -- Get system stats (CPU, Mem)
 local function get_system_stats()
     local now = os.time()
   
     -- Return cached values if throttle period hasn't elapsed
-    if now - stats_cache.last_update < stats_cache.throttle_seconds then
+    -- (retry after 1s while there is no CPU reading, it needs two samples)
+    local throttle = stats_cache.cpu and stats_cache.throttle_seconds or 1
+    if now - stats_cache.last_update < throttle then
         return stats_cache.cpu, stats_cache.ram
     end
+    stats_cache.last_update = now -- set before waiting so other windows use the cache
   
     -- Fetch and update cache
     local cpu_percent = 0
@@ -165,31 +171,24 @@ local function get_system_stats()
         end
     
     elseif wezterm.target_triple:find("windows") then
-        -- Windows: CPU usage
-        local cpu_success, cpu_stdout = wezterm.run_child_process({
-        "wmic", "cpu", "get", "loadpercentage", "/value"
-        })
-        if cpu_success and cpu_stdout then
-            cpu_percent = tonumber(cpu_stdout:match("LoadPercentage=(%d+)")) or 0
-        end
-    
-        -- Windows: RAM usage
-        local ram_success, ram_stdout = wezterm.run_child_process({
-            "wmic", "OS", "get", "FreePhysicalMemory,TotalVisibleMemorySize", "/Value"
-        })
-        if ram_success and ram_stdout then
-            local total = tonumber(ram_stdout:match("TotalVisibleMemorySize=(%d+)"))
-            local free = tonumber(ram_stdout:match("FreePhysicalMemory=(%d+)"))
-            if total and free then
-                ram_percent = math.floor(((total - free) / total) * 100)
+        cpu_percent, ram_percent = nil, nil
+        -- run_child_process raises if the program is missing, which would blank the whole bar
+        local ok, success, stdout = pcall(wezterm.run_child_process, { sysstat_exe })
+        if ok and success then
+            local idle, total, mem_free, mem_total = stdout:match("(%d+) (%d+) (%d+) (%d+)")
+            local ticks = { idle = tonumber(idle), total = tonumber(total) }
+            local prev = stats_cache.ticks
+            if prev and ticks.total > prev.total then
+                cpu_percent = math.floor((1 - (ticks.idle - prev.idle) / (ticks.total - prev.total)) * 100)
             end
+            ram_percent = math.floor((1 - tonumber(mem_free) / tonumber(mem_total)) * 100)
+            stats_cache.ticks = ticks
         end
     end
   
     -- Update cache
     stats_cache.cpu = cpu_percent
     stats_cache.ram = ram_percent
-    stats_cache.last_update = now
   
     return cpu_percent, ram_percent
 end
@@ -244,7 +243,7 @@ wezterm.on("update-status", function(window, pane)
         { Text       = nerdfonts.md_chip .. " "              },
         { Background = { Color = colors.ansi[1] }            },
         { Foreground = { Color = colors.foreground }         },
-        { Text       = " " .. cpu_percent .. " %"            },
+        { Text       = " " .. (cpu_percent or "--") .. " %"  },
         { Background = { Color = colors.background }         },
         { Foreground = { Color = colors.ansi[1] }            },
         { Text       = nerdfonts.ple_right_half_circle_thick },
@@ -258,7 +257,7 @@ wezterm.on("update-status", function(window, pane)
         { Text       = nerdfonts.md_memory .. " "            },
         { Background = { Color = colors.ansi[1] }            },
         { Foreground = { Color = colors.foreground }         },
-        { Text       = " " .. ram_percent .. " %"            },
+        { Text       = " " .. (ram_percent or "--") .. " %"  },
         { Background = { Color = colors.background }         },
         { Foreground = { Color = colors.ansi[1] }            },
         { Text       = nerdfonts.ple_right_half_circle_thick },
