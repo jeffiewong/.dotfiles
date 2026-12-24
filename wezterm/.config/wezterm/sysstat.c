@@ -1,5 +1,5 @@
 // Prints one line for the WezTerm tab bar: idle_ticks total_ticks free_kb total_kb
-// Ticks are cumulative since boot. .wezterm.lua gets CPU % from the difference between two calls.
+// Ticks are cumulative since boot. tab_bar.lua gets CPU % from the difference between two calls.
 // Build: gcc -O2 -s -o sysstat.exe sysstat.c
 #include <windows.h>
 #include <stdio.h>
