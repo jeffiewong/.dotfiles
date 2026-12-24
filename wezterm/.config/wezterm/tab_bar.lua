@@ -99,7 +99,7 @@ end
 local function program_name(pane)
   local name = base_name(launched_program(pane))
   if name == "wsl" then
-    -- Windows can't see programs inside WSL, so .wezterm.sh reports the command line
+    -- Windows can't see programs inside WSL, so wezterm.sh reports the command line
     local command = (pane.user_vars.WEZTERM_PROG or ""):match("^%S+")
     return command and base_name(command) or name
   end
