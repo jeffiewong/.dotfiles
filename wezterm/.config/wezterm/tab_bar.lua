@@ -20,7 +20,7 @@ M.palette = {
 }
 local palette = M.palette
 
--- Matched against the exact program name. Programs not listed have no icon.
+-- Matched against the exact program name. Shells and programs not listed get a terminal icon.
 local program_icons = {
   vi = icons.dev_vim,
   vim = icons.dev_vim,
@@ -29,7 +29,7 @@ local program_icons = {
   btop = icons.md_monitor_eye,
   btop4win = icons.md_monitor_eye,
   htop = icons.md_monitor_eye,
-  claude = icons.md_robot,
+  claude = icons.md_asterisk,
   lazygit = icons.dev_git,
   yazi = icons.md_folder,
   python = icons.dev_python,
@@ -125,17 +125,12 @@ local function tab_title(tab)
   if not tab.is_active and has_unseen_output(tab) then
     table.insert(parts, icons.md_bell_ring_outline)
   end
-  if program_icons[program] then
-    table.insert(parts, program_icons[program])
-  end
+  table.insert(parts, program_icons[program] or icons.dev_terminal)
   if pane.title:find("^Copy mode:") then
     table.insert(parts, icons.md_content_copy)
   end
   if pane.is_zoomed then
     table.insert(parts, icons.cod_zoom_in)
-  end
-  if tab.is_active then
-    table.insert(parts, icons.dev_terminal)
   end
   table.insert(parts, tab.tab_title ~= "" and tab.tab_title or program)
 
