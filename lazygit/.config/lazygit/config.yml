@@ -1,0 +1,9 @@
+gui:
+  # Narrower side panels leave room for two columns of code
+  sidePanelWidth: 0.2
+  nerdFontsVersion: "3"
+
+git:
+  diffRenderers:
+    # Two columns when there is room, one column in narrow panes
+    - command: delta --{{colorScheme}} --paging=never --line-numbers --syntax-theme="Catppuccin Mocha" {{if gt .width 100}}--side-by-side{{end}}
