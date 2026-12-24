@@ -1,0 +1,40 @@
+onboarding = false
+
+[keys]
+prefix = "ctrl+s"
+rename_tab = "prefix+comma"
+split_vertical = ["prefix+v", "prefix+|"]
+previous_workspace = "prefix+ctrl+p"
+next_workspace = "prefix+ctrl+n"
+
+# Floating tools. Quit the tool to close its popup.
+[[keys.command]]
+key = "prefix+y"
+type = "popup"
+command = "yazi"
+description = "yazi"
+width = "90%"
+height = "90%"
+
+[[keys.command]]
+key = "prefix+ctrl+g"
+type = "popup"
+command = "lazygit"
+description = "lazygit"
+width = "90%"
+height = "90%"
+
+[ui.sound]
+enabled = false
+
+[ui.toast]
+delivery = "terminal"
+
+[theme]
+name = "catppuccin"
+auto_switch = false
+
+[theme.custom]
+accent = "#cba6f7"
+surface_dim = "#313244"
+panel_bg = "reset"
