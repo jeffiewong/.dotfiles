@@ -2,8 +2,59 @@ gui:
   # Narrower side panels leave room for two columns of code
   sidePanelWidth: 0.2
   nerdFontsVersion: "3"
+  # Catppuccin Mocha, blue accent: https://github.com/catppuccin/lazygit
+  theme:
+    activeBorderColor:
+      - '#89b4fa'
+      - bold
+    inactiveBorderColor:
+      - '#a6adc8'
+    searchingActiveBorderColor:
+      - '#f9e2af'
+    optionsTextColor:
+      - '#89b4fa'
+    selectedLineBgColor:
+      - '#313244'
+    inactiveViewSelectedLineBgColor:
+      - '#6c7086'
+    cherryPickedCommitFgColor:
+      - '#89b4fa'
+    cherryPickedCommitBgColor:
+      - '#45475a'
+    markedBaseCommitFgColor:
+      - '#89b4fa'
+    markedBaseCommitBgColor:
+      - '#f9e2af'
+    unstagedChangesColor:
+      - '#f38ba8'
+    defaultFgColor:
+      - '#cdd6f4'
+    authorColors:
+      '*': '#b4befe'
 
 git:
+  diffContextSize: 10
   diffRenderers:
-    # Two columns when there is room, one column in narrow panes
-    - command: delta --{{colorScheme}} --paging=never --line-numbers --syntax-theme="Catppuccin Mocha" {{if gt .width 100}}--side-by-side{{end}}
+    # Two columns when there is room, one column in narrow panes.
+    # Keep this as a >- block. Otherwise YAML reads the " #" in colours as a comment.
+    - command: >-
+        delta --{{colorScheme}} --paging=never --line-numbers
+        --syntax-theme="Catppuccin Mocha" --wrap-max-lines=unlimited
+        --minus-style="syntax #45293a" --minus-emph-style="syntax #7a3b52"
+        --plus-style="syntax #2c3f36" --plus-emph-style="syntax #46694f"
+        --line-numbers-minus-style="#f38ba8" --line-numbers-plus-style="#a6e3a1"
+        --line-numbers-zero-style="#6c7086"
+        --line-numbers-left-style="#45475a" --line-numbers-right-style="#45475a"
+        --file-style="bold #89b4fa" --file-decoration-style="#45475a ul"
+        --hunk-header-style=syntax --hunk-header-decoration-style=none
+        --hyperlinks --hyperlinks-file-link-format="lazygit-edit://{path}:{line}"
+        {{if gt .width 100}}--side-by-side{{end}}
+
+keybinding:
+  universal:
+    # Ctrl+D and Ctrl+U move a full page. Lazygit has no half page, and
+    # scrollHeight would speed up the mouse wheel too.
+    nextPage: ['.', <ctrl+d>]
+    prevPage: [',', <ctrl+u>]
+    scrollDownMain: [<pgdown>, J]
+    scrollUpMain: [<pgup>, K]
