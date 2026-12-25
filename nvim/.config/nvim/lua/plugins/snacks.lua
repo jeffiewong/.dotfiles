@@ -16,9 +16,9 @@ return {
             keys = {
               ["H"] = { "toggle_hidden", mode = "n" },
               ["I"] = { "toggle_ignored", mode = "n" },
-            }
-          }
-        }
+            },
+          },
+        },
       },
     },
   },
