@@ -53,18 +53,6 @@ local cycle_background = callback(function(window)
   window:set_config_overrides(overrides)
 end)
 
--- Neovim's smart-splits plugin handles the same shortcuts inside Neovim, and sets IS_NVIM while it runs
-local function unless_nvim(key, mods, action)
-  return {
-    key = key,
-    mods = mods,
-    action = callback(function(window, pane)
-      local in_nvim = pane:get_user_vars().IS_NVIM == "true"
-      window:perform_action(in_nvim and act.SendKey({ key = key, mods = mods }) or action, pane)
-    end),
-  }
-end
-
 -- Shortcuts ------------------------------------------------------------------
 
 function M.apply_to_config(config)
@@ -105,13 +93,6 @@ function M.apply_to_config(config)
 
   for i = 1, 9 do
     table.insert(config.keys, { key = tostring(i), mods = "LEADER", action = act.ActivateTab(i - 1) })
-  end
-
-  -- A list, because WezTerm numbers callbacks in creation order and pairs() would shuffle them on each reload
-  for _, move in ipairs({ { "h", "Left" }, { "j", "Down" }, { "k", "Up" }, { "l", "Right" } }) do
-    local key, direction = move[1], move[2]
-    table.insert(config.keys, unless_nvim(key, "CTRL", act.ActivatePaneDirection(direction)))
-    table.insert(config.keys, unless_nvim(key, "ALT", act.AdjustPaneSize({ direction, 3 })))
   end
 
   config.mouse_bindings = {
