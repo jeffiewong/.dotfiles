@@ -1,4 +1,5 @@
 local wezterm = require("wezterm")
+local tab_bar = require("tab_bar")
 local act = wezterm.action
 local callback = wezterm.action_callback
 
@@ -34,9 +35,9 @@ local rename_tab = act.PromptInputLine({
 })
 
 local backgrounds = {
-  { window_background_opacity = 1.0, text_background_opacity = 1.0, win32_system_backdrop = "Disable" },
-  { window_background_opacity = 0.8, text_background_opacity = 0.8, win32_system_backdrop = "Acrylic" },
-  { window_background_opacity = 0.9, text_background_opacity = 0.9, win32_system_backdrop = "Disable" },
+  { window_background_opacity = 1.0, win32_system_backdrop = "Disable" },
+  { window_background_opacity = 0.8, win32_system_backdrop = "Acrylic" },
+  { window_background_opacity = 0.9, win32_system_backdrop = "Disable" },
 }
 
 local cycle_background = callback(function(window)
@@ -50,6 +51,7 @@ local cycle_background = callback(function(window)
   for option, value in pairs(backgrounds[current % #backgrounds + 1]) do
     overrides[option] = value
   end
+  overrides.colors = tab_bar.colors(overrides.window_background_opacity)
   window:set_config_overrides(overrides)
 end)
 

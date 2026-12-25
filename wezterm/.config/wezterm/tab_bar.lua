@@ -20,6 +20,23 @@ M.palette = {
 }
 local palette = M.palette
 
+-- WezTerm doesn't draw the window background behind the tab bar, so the bar needs its own opacity
+local function bar_background(opacity)
+  local r, g, b = wezterm.color.parse(palette.base):srgba_u8()
+  return ("rgba(%d, %d, %d, %.2f)"):format(r, g, b, opacity)
+end
+
+function M.colors(opacity)
+  local background = bar_background(opacity)
+  return {
+    tab_bar = {
+      background = background,
+      active_tab = { bg_color = background, fg_color = palette.peach, italic = true },
+    },
+    visual_bell = palette.surface1,
+  }
+end
+
 -- Matched against the exact program name. Shells and programs not listed get a terminal icon.
 local program_icons = {
   vi = icons.dev_vim,
@@ -137,7 +154,8 @@ local function tab_title(tab)
   return table.concat(parts, " ")
 end
 
-local function format_tab(tab, _, _, _, _, max_width)
+local function format_tab(tab, _, _, config, _, max_width)
+  local background = bar_background(config.window_background_opacity)
   local title = tab_title(tab)
   local number = tostring(tab.tab_index + 1)
 
@@ -150,19 +168,19 @@ local function format_tab(tab, _, _, _, _, max_width)
 
   if tab.is_active then
     return {
-      { Background = { Color = palette.base } },
+      { Background = { Color = background } },
       { Foreground = { Color = palette.mauve } },
       { Text = title .. " " },
       { Background = { Color = palette.mauve } },
       { Foreground = { Color = palette.base } },
       { Text = " " .. number },
-      { Background = { Color = palette.base } },
+      { Background = { Color = background } },
       { Foreground = { Color = palette.mauve } },
       { Text = icons.ple_right_half_circle_thick .. " " },
     }
   end
   return {
-    { Background = { Color = palette.base } },
+    { Background = { Color = background } },
     { Foreground = { Color = palette.surface1 } },
     { Text = icons.ple_left_half_circle_thick },
     { Background = { Color = palette.surface1 } },
@@ -171,7 +189,7 @@ local function format_tab(tab, _, _, _, _, max_width)
     { Background = { Color = palette.lavender } },
     { Foreground = { Color = palette.base } },
     { Text = " " .. number },
-    { Background = { Color = palette.base } },
+    { Background = { Color = background } },
     { Foreground = { Color = palette.lavender } },
     { Text = icons.ple_right_half_circle_thick .. " " },
   }
@@ -208,7 +226,7 @@ end
 
 -- Status ---------------------------------------------------------------------
 
-local function left_status(window)
+local function left_status(window, background)
   local label, color = window:active_workspace(), palette.pink
   if window:active_key_table() then
     label, color = window:active_key_table(), palette.flamingo
@@ -218,7 +236,7 @@ local function left_status(window)
 
   return {
     { Attribute = { Intensity = "Bold" } },
-    { Background = { Color = palette.base } },
+    { Background = { Color = background } },
     { Text = " " },
     { Foreground = { Color = color } },
     { Text = icons.ple_left_half_circle_thick },
@@ -228,13 +246,13 @@ local function left_status(window)
     { Background = { Color = palette.surface1 } },
     { Foreground = { Color = color } },
     { Text = " " .. label .. " " },
-    { Background = { Color = palette.base } },
+    { Background = { Color = background } },
     { Foreground = { Color = palette.surface1 } },
     { Text = icons.ple_right_half_circle_thick .. " " },
   }
 end
 
-local function right_status()
+local function right_status(background)
   local blocks = {
     { icon = icons.md_chip, color = palette.red, text = (stats.cpu or "--") .. " %" },
     { icon = icons.md_memory, color = palette.maroon, text = (stats.memory or "--") .. " %" },
@@ -246,7 +264,7 @@ local function right_status()
   for _, block in ipairs(blocks) do
     for _, item in ipairs({
       { Text = " " },
-      { Background = { Color = palette.base } },
+      { Background = { Color = background } },
       { Foreground = { Color = block.color } },
       { Text = icons.ple_left_half_circle_thick },
       { Background = { Color = block.color } },
@@ -255,7 +273,7 @@ local function right_status()
       { Background = { Color = palette.surface1 } },
       { Foreground = { Color = palette.text } },
       { Text = " " .. block.text },
-      { Background = { Color = palette.base } },
+      { Background = { Color = background } },
       { Foreground = { Color = palette.surface1 } },
       { Text = icons.ple_right_half_circle_thick },
     }) do
@@ -276,8 +294,9 @@ function M.apply_to_config(config)
   wezterm.on("format-tab-title", format_tab)
   wezterm.on("update-status", function(window)
     read_stats()
-    window:set_left_status(wezterm.format(left_status(window)))
-    window:set_right_status(wezterm.format(right_status()))
+    local background = bar_background(window:effective_config().window_background_opacity)
+    window:set_left_status(wezterm.format(left_status(window, background)))
+    window:set_right_status(wezterm.format(right_status(background)))
   end)
 end
 

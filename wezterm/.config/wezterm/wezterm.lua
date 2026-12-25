@@ -5,7 +5,6 @@ local keys = require("keys")
 local tab_bar = require("tab_bar")
 
 local config = wezterm.config_builder()
-local palette = tab_bar.palette
 
 -- Shell ----------------------------------------------------------------------
 
@@ -14,13 +13,7 @@ config.default_prog = { "pwsh.exe", "-NoLogo" }
 -- Colors ---------------------------------------------------------------------
 
 config.color_scheme = "Catppuccin Mocha"
-config.colors = {
-  tab_bar = {
-    background = palette.base,
-    active_tab = { bg_color = palette.base, fg_color = palette.peach, italic = true },
-  },
-  visual_bell = palette.surface1,
-}
+config.colors = tab_bar.colors(1.0)
 
 -- Font -----------------------------------------------------------------------
 
