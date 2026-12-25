@@ -48,6 +48,9 @@ return {
             name = "Node: Launch (npm run dev)",
             runtimeExecutable = "npm",
             runtimeArgs = { "run", "dev" },
+            cwd = function()
+              return vim.fs.root(0, "package.json")
+            end,
             skipFiles = { "<node_internals>/**" },
             sourceMaps = true,
             autoAttachChildProcesses = true,
