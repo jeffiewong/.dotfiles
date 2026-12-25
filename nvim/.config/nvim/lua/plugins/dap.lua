@@ -1,5 +1,19 @@
 return {
   {
+    "LazyVim/LazyVim",
+    opts = {
+      icons = {
+        dap = {
+          Breakpoint = { "●", "DapBreakpoint" },
+          BreakpointCondition = { "", "DapBreakpointCondition" },
+          BreakpointRejected = { "○", "DapBreakpointRejected" },
+          LogPoint = { "◆", "DapLogPoint" },
+          Stopped = { "➜", "DapStopped", "DapStoppedLine" },
+        },
+      },
+    },
+  },
+  {
     "mfussenegger/nvim-dap",
     keys = {
       { "<F5>", function () require("dap").continue() end, desc = "DAP Continue" },
@@ -10,18 +24,5 @@ return {
       { "<S-F5>", function () require("dap").terminate() end, desc = "DAP Terminate" },
       { "<C-F5>", function () require("dap").restart() end, desc = "DAP restart" },
     },
-    opts = function()
-
-      local colors = require("catppuccin.palettes").get_palette()
-      vim.api.nvim_set_hl(0, "DapBreakpoint", { fg = colors.red })
-      vim.api.nvim_set_hl(0, "DapStopped", { fg = colors.yellow })
-
-      vim.schedule(function ()
-        vim.fn.sign_define("DapBreakpoint", { text = "●", texthl = "DapBreakpoint", linehl = "", numhl = ""})
-        vim.fn.sign_define("DapStopped", { text = "➜", texthl = "DapStopped", linehl = "", numhl = ""})
-        -- vim.fn.sign_define("DapBreakpointCondition", { text = "●", linehl = "", numhl = ""})
-        -- vim.fn.sign_define("DapLogPoint", { text = "◆", linehl = "", numhl = ""})
-      end)
-    end,
   }
 }
